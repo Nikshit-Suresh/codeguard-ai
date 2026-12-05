@@ -1,13 +1,17 @@
 package com.example.aicodereview.service;
 
+import com.example.aicodereview.dto.AiReviewResult;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.stereotype.Service;
 
 import com.example.aicodereview.dto.ReviewRequest;
 import com.example.aicodereview.dto.ReviewResponse;
 import com.example.aicodereview.model.Review;
 import com.example.aicodereview.repository.ReviewRepository;
-import org.springframework.stereotype.Service;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.UUID;
 import java.util.List;
@@ -17,6 +21,7 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final AiReviewProvider aiReviewProvider;
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     // Retrieve the review from the database (GET Feature in Postman)
     public ReviewResponse getReviewById(String reviewId) {
@@ -27,21 +32,14 @@ public class ReviewService {
                         "Review not found"
                 ));
 
-        return new ReviewResponse(
-                review.getReviewId(),
-                review.getLanguage(),
-                review.getStatus(),
-                review.getSummary()
-        );
+        return toReviewResponse(review);
     }
 
     public List<ReviewResponse> getAllReviews(){
         return reviewRepository.findAll().stream()
-                .map(review -> new ReviewResponse(
-                        review.getReviewId(),
-                        review.getLanguage(),
-                        review.getStatus(),
-                        review.getSummary())).toList();
+                .map(this::toReviewResponse)
+                .toList();
+
     }
 
     public ReviewService(ReviewRepository reviewRepository,
@@ -67,6 +65,27 @@ public class ReviewService {
 
         reviewRepository.save(review);
 
-        return new ReviewResponse(reviewID, request.getLanguage(),"SUCCESS", summary);
+        return toReviewResponse(review);
+    }
+
+    private ReviewResponse toReviewResponse(Review review){
+        String summary = review.getSummary();
+
+        if(summary!=null && summary.stripLeading().startsWith("{")){
+            try{
+                AiReviewResult result = jsonMapper.readValue(summary,AiReviewResult.class);
+
+                if(result!=null && result.hasCompleteFindings()){
+                    return ReviewResponse.structured(review.getReviewId(),review.getLanguage(),
+                            review.getStatus(), result);
+                }
+            } catch (JacksonException ex) {
+                //Preserve the original summary if structured parsing fails.
+            }
+        }
+
+        return new ReviewResponse(review.getReviewId(),
+                review.getLanguage(),review.getStatus(),
+                summary);
     }
 }

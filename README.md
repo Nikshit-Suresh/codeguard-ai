@@ -20,13 +20,19 @@ The project is currently under active development.
 ## Current Features
 
 - Submit source code for AI-assisted review.
-- Detect potential bugs, security vulnerabilities and
+- Identify potential bugs, security vulnerabilities and
   performance issues.
 - Local AI inference using Ollama and Qwen2.5-Coder.
 - Modular architecture supporting multiple AI providers.
 - Store and retrieve code reviews using PostgreSQL.
 - Request validation and centralized exception handling.
 - AI service failure handling.
+- Structured AI review findings with severity classification using Ollama.
+- Detailed findings containing source code evidence, explanations,
+  failing scenarios and recommendations.
+- Severity-wise summary and total finding count.
+- Centralized structured response validation.
+- Backward-compatible retrieval of previously stored reviews.
 
 An optional OpenAI provider has also been implemented
 but has not yet been tested.
@@ -110,11 +116,12 @@ During testing, the AI model successfully identified
 issues such as division by zero, SQL injection and
 inefficient algorithms.
 
-However, it also generated false positives and missed
-certain boundary conditions.
+However, it sometimes generates false positives, incorrect
+source code evidence and misses logical boundary conditions.
 
-I am currently working on improving contextual
-understanding, review accuracy and response time.
+I am currently exploring independent finding verification,
+static code analysis and inference optimization to improve
+review accuracy and response time.
 
 ## Roadmap
 
@@ -124,7 +131,7 @@ understanding, review accuracy and response time.
 - [x] Multiple AI provider architecture
 - [x] Exception handling
 - [x] Initial AI evaluation
-- [ ] Structured AI responses
+- [x] Structured AI responses
 - [ ] Static code analysis
 - [ ] AI finding verification
 - [ ] Dependency vulnerability detection
