@@ -33,6 +33,13 @@ The project is currently under active development.
 - Severity-wise summary and total finding count.
 - Centralized structured response validation.
 - Backward-compatible retrieval of previously stored reviews.
+- AI inference performance monitoring.
+- Structured logging of inference duration, model loading,
+  token counts and generation speed.
+- Handling of missing and invalid performance metrics.
+- Detection and rejection of incomplete AI generation.
+- Automated unit tests for performance calculations
+  and response completion validation.
 
 An optional OpenAI provider has also been implemented
 but has not yet been tested.
@@ -123,6 +130,45 @@ I am currently exploring independent finding verification,
 static code analysis and inference optimization to improve
 review accuracy and response time.
 
+## Performance Baseline
+
+I evaluated the local Qwen2.5-Coder 3B model on five
+Java code review scenarios using a MacBook Air M2
+with 8 GB RAM.
+
+### Results (December 14, 2026)
+
+| Test Case | API Response Time | AI Inference Time | Result |
+|---|---:|---:|---|
+| Division by zero | 22.98s | 21.39s | Pass |
+| Clean code | 1.35s | 0.80s | Pass |
+| SQL injection | 13.73s | 13.41s | Partial |
+| Nested loops | 31.34s | 30.72s | Partial |
+| Inventory management | 22.23s | 20.48s | Fail |
+
+- Average API response time: 18.33 seconds.
+- Average AI inference time: 17.36 seconds.
+- Aggregate generation speed: 9.50 tokens/second.
+- Response generation accounted for 89.29% of inference time.
+- Three of four predefined issues were correctly detected.
+
+The model still struggles with logical boundary conditions,
+severity classification and interpreting existing validations.
+
+These results represent a preliminary evaluation, not a
+comprehensive accuracy benchmark. An initial connection
+failure was excluded from successful-request timings.
+
+## Testing
+
+Implemented 10 passing JUnit tests covering performance
+metric calculations, missing and invalid values,
+and AI response completion validation.
+
+Run the unit tests:
+
+    ./mvnw clean test -Dtest=OllamaReviewServiceTest
+
 ## Roadmap
 
 - [x] Spring Boot REST API
@@ -132,6 +178,8 @@ review accuracy and response time.
 - [x] Exception handling
 - [x] Initial AI evaluation
 - [x] Structured AI responses
+- [x] AI inference performance monitoring
+- [x] Performance metrics and completion validation unit tests
 - [ ] Static code analysis
 - [ ] AI finding verification
 - [ ] Dependency vulnerability detection
