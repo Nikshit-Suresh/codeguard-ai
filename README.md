@@ -40,6 +40,13 @@ The project is currently under active development.
 - Detection and rejection of incomplete AI generation.
 - Automated unit tests for performance calculations
   and response completion validation.
+- AST-based Java source code parsing using JavaParser.
+- Support for complete Java classes and standalone methods.
+- Automatic Java source format detection and syntax validation.
+- Extraction of method declarations, binary expressions,
+  operators and source code positions.
+- AST-based identification of division expressions.
+- Automated unit tests for Java parsing and AST extraction.
 
 An optional OpenAI provider has also been implemented
 but has not yet been tested.
@@ -54,6 +61,7 @@ but has not yet been tested.
 - OpenAI Java SDK
 - Maven
 - Postman
+- JavaParser
 
 ## Architecture
 
@@ -159,15 +167,57 @@ These results represent a preliminary evaluation, not a
 comprehensive accuracy benchmark. An initial connection
 failure was excluded from successful-request timings.
 
+## Static Code Analysis
+
+During AI review testing, I observed that the model sometimes
+generated false positives and overlooked existing validations
+in the submitted code.
+
+To address these limitations, I started implementing an
+independent static analysis engine using JavaParser.
+
+The current implementation supports:
+
+- Java 21 source parsing.
+- Automatic detection of complete classes and standalone methods.
+- Syntax validation.
+- Method declaration extraction.
+- Binary expression and operator extraction.
+- Source code line and column identification.
+- Division expression detection.
+
+This provides the foundation for implementing deterministic
+code analysis rules and independently verifying AI-generated
+findings.
+
+Vulnerability detection rules and integration with the AI
+review workflow are currently under development.
+
+
 ## Testing
 
-Implemented 10 passing JUnit tests covering performance
-metric calculations, missing and invalid values,
-and AI response completion validation.
+The project currently includes 36 automated unit tests.
 
-Run the unit tests:
+| Test Category | Tests |
+|---|---:|
+| AI performance metrics and response validation | 10 |
+| Java class parsing | 4 |
+| Standalone method parsing | 4 |
+| Automatic source format detection | 4 |
+| Method extraction | 3 |
+| Binary expression extraction | 4 |
+| Source position extraction | 3 |
+| Division expression detection | 4 |
+| Total | 36 |
 
-    ./mvnw clean test -Dtest=OllamaReviewServiceTest
+Run the targeted unit tests using:
+
+```bash
+./mvnw clean test -Dtest=OllamaReviewServiceTest,StaticAnalysisServiceTest
+```
+
+These tests do not require a running PostgreSQL database
+or Ollama instance.
 
 ## Roadmap
 
@@ -180,7 +230,16 @@ Run the unit tests:
 - [x] Structured AI responses
 - [x] AI inference performance monitoring
 - [x] Performance metrics and completion validation unit tests
-- [ ] Static code analysis
+- [x] JavaParser integration
+- [x] AST-based Java source parsing
+- [x] Automatic Java source format detection
+- [x] AST information extraction
+- [x] Division expression detection
+- [x] Static analysis foundation unit tests
+- [ ] Division-by-zero risk detection
+- [ ] SQL injection pattern detection
+- [ ] Nested-loop detection
+- [ ] Static analysis integration with AI review workflow
 - [ ] AI finding verification
 - [ ] Dependency vulnerability detection
 - [ ] AI accuracy benchmarking
